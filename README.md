@@ -10,6 +10,8 @@ Two implementations live in this repository:
 - **`plotte.rs/`** — Rust version (egui GUI + CLI)
 - **`python/`** — Python version (PySide6 GUI)
 
+Forked from [LordKromdar/uunatek_3_software](https://github.com/LordKromdar/uunatek_3_software).
+
 ## Python version — Install (Windows)
 
 1. Install Python 3.10+ from python.org (tick "Add to PATH").
