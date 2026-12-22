@@ -1,22 +1,9 @@
 //! plotter-gui -- desktop front-end (egui) over the same `grbl`
 //! connection actor the CLI uses. The UI holds no serial-port state:
 //! it only sends `Command`s and renders `Event`s.
-//!
-//! Module map (issue #7):
-//! - `app`    -- application state, machine events, SVG loading
-//! - `shell`  -- navigation shell: steps sidebar + step panel + preview
-//! - `panels` -- one module per workflow step
-//! - `theme`  -- stock dark/light theme following the OS + icon font
-//! - `util`   -- small shared helpers (load result, last-dir, hex colors)
 
-mod app;
-mod panels;
-mod shell;
-mod theme;
-mod util;
-
-use app::PlotterApp;
 use eframe::egui;
+use gui::{app::PlotterApp, theme};
 
 fn main() -> eframe::Result<()> {
     env_logger::init();

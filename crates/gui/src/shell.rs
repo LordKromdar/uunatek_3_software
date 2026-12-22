@@ -11,7 +11,7 @@ use crate::app::PlotterApp;
 use crate::panels;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Step {
+pub enum Step {
     Documents,
     Machine,
     Pens,
@@ -20,7 +20,7 @@ pub(crate) enum Step {
 }
 
 impl Step {
-    pub(crate) const ALL: [Step; 5] = [
+    pub const ALL: [Step; 5] = [
         Step::Documents,
         Step::Machine,
         Step::Pens,
@@ -28,7 +28,7 @@ impl Step {
         Step::Session,
     ];
 
-    pub(crate) fn title(self) -> &'static str {
+    pub fn title(self) -> &'static str {
         match self {
             Step::Documents => "Documents",
             Step::Machine => "Machine",
@@ -55,7 +55,7 @@ impl Step {
 /// so the two headers align.
 const HEADER_H: f32 = 30.0;
 
-pub(crate) fn ui(app: &mut PlotterApp, ctx: &egui::Context) {
+pub fn ui(app: &mut PlotterApp, ctx: &egui::Context) {
     // Status bar: current file (name only) on the left, connection state
     // as an icon on the right.
     egui::TopBottomPanel::bottom("status_bar")

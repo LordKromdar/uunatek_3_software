@@ -8,7 +8,7 @@ use eframe::egui;
 /// Stock dark/light theme following the OS preference, falling back to
 /// dark (egui 0.31 keeps this in `egui::Options`). Spacing is applied to
 /// both the dark and light styles, so it survives OS theme switches.
-pub(crate) fn install_theme(ctx: &egui::Context) {
+pub fn install_theme(ctx: &egui::Context) {
     ctx.options_mut(|o| {
         o.theme_preference = egui::ThemePreference::System;
         o.fallback_theme = egui::Theme::Dark;
@@ -32,7 +32,7 @@ fn apply_spacing(style: &mut egui::Style) {
 
 /// Register the Phosphor icon font as a fallback, so icon constants can be
 /// mixed into any text label.
-pub(crate) fn install_icons(ctx: &egui::Context) {
+pub fn install_icons(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
     egui_phosphor::add_to_fonts(&mut fonts, egui_phosphor::Variant::Regular);
     ctx.set_fonts(fonts);

@@ -56,7 +56,7 @@ impl Document {
     }
 }
 
-pub(crate) struct PlotterApp {
+pub struct PlotterApp {
     pub(crate) machine: MachineHandle,
     pub(crate) ports: Vec<(String, String)>,
     pub(crate) port_sel: usize,
@@ -96,7 +96,7 @@ pub(crate) struct PlotterApp {
 }
 
 impl PlotterApp {
-    pub(crate) fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             machine: MachineHandle::spawn(),
             ports: grbl::list_serial_ports(),

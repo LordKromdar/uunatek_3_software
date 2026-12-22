@@ -3,6 +3,10 @@ name = "gui"
 version.workspace = true
 edition.workspace = true
 
+[lib]
+name = "gui"
+path = "src/lib.rs"
+
 [[bin]]
 name = "plotter-gui"
 path = "src/main.rs"
@@ -17,3 +21,6 @@ crossbeam-channel = { workspace = true }
 anyhow = { workspace = true }
 env_logger = { workspace = true }
 rfd = "0.15"
+
+[dev-dependencies]
+egui_kittest = "0.31"
