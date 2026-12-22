@@ -4,7 +4,6 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 documentation.workspace = true
 description = "SVG to flattened polylines to G-code conversion for plotte.rs pen plotters"
 readme = "README.md"

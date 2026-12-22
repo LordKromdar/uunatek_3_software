@@ -1,8 +1,8 @@
 # Run all linting checks: format, compile check, clippy
 lint:
     cargo fmt --check
-    cargo check --all
-    cargo clippy --all -- -D warnings
+    RUSTFLAGS="-D warnings" cargo check --all
+    cargo clippy --all --all-targets -- -D warnings
 
 # Run all tests
 test:

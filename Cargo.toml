@@ -7,7 +7,6 @@ edition = "2021"
 version = "0.2.3"
 license = "MIT"
 repository = "https://github.com/berkes/plotte.rs"
-homepage = "https://github.com/berkes/plotte.rs"
 documentation = "https://github.com/berkes/plotte.rs"
 
 [workspace.dependencies]

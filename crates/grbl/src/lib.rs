@@ -964,7 +964,7 @@ mod tests {
             sent += 1;
         }
         assert!(sent > 0);
-        assert!(s.pending_bytes() <= RX_BUFFER - 1);
+        assert!(s.pending_bytes() < RX_BUFFER);
         assert!(!s.remaining.is_empty());
     }
 

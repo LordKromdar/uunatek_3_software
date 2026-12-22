@@ -19,7 +19,9 @@ jobs:
           components: rustfmt, clippy
       - run: cargo fmt --check
       - run: cargo check --all
-      - run: cargo clippy --all -- -D warnings
+        env:
+          RUSTFLAGS: -D warnings
+      - run: cargo clippy --all --all-targets -- -D warnings
 
   test:
     name: Test

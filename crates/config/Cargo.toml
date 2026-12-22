@@ -4,7 +4,6 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 documentation.workspace = true
 description = "Job settings (TOML) and GRBL machine caps for plotte.rs pen plotters"
 readme = "README.md"
