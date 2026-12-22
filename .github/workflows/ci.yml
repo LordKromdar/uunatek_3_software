@@ -70,10 +70,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y libudev-dev pkg-config
+      - run: sudo apt-get update && sudo apt-get install -y libudev-dev pkg-config jq curl
       - uses: dtolnay/rust-toolchain@stable
+      - name: Exchange OIDC token for crates.io publish token
+        run: |
+          OIDC_TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://crates.io" | jq -r .value)
+          PUBLISH_TOKEN=$(curl -s -X POST "https://crates.io/api/v1/trusted_publishing/auth" \
+            -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H "Content-Type: application/json" | jq -r .token)
+          echo "CARGO_REGISTRY_TOKEN=$PUBLISH_TOKEN" >> "$GITHUB_ENV"
       # Publish in dependency order: config first, then dependents.
-      # Uses OIDC trusted publishing — no API token needed.
       - run: cargo publish -p plotte-rs-config
       - run: cargo publish -p plotte-rs-svg2gcode
       - run: cargo publish -p plotte-rs-grbl
