@@ -11,9 +11,9 @@ homepage = "https://github.com/berkes/plotte.rs"
 documentation = "https://github.com/berkes/plotte.rs"
 
 [workspace.dependencies]
-config = { path = "crates/config", package = "plotte-rs-config" }
-svg2gcode = { path = "crates/svg2gcode", package = "plotte-rs-svg2gcode" }
-grbl = { path = "crates/grbl", package = "plotte-rs-grbl" }
+config = { path = "crates/config", package = "plotte-rs-config", version = "0.2.0" }
+svg2gcode = { path = "crates/svg2gcode", package = "plotte-rs-svg2gcode", version = "0.2.0" }
+grbl = { path = "crates/grbl", package = "plotte-rs-grbl", version = "0.2.0" }
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"
 anyhow = "1"
