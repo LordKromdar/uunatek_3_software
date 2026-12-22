@@ -4,15 +4,15 @@ members = ["crates/config", "crates/svg2gcode", "crates/grbl", "crates/cli", "cr
 
 [workspace.package]
 edition = "2021"
-version = "0.2.4"
+version = "0.2.5"
 license = "MIT"
 repository = "https://github.com/berkes/plotte.rs"
 documentation = "https://github.com/berkes/plotte.rs"
 
 [workspace.dependencies]
-config = { path = "crates/config", package = "plotte-rs-config", version = "0.2.4" }
-svg2gcode = { path = "crates/svg2gcode", package = "plotte-rs-svg2gcode", version = "0.2.4" }
-grbl = { path = "crates/grbl", package = "plotte-rs-grbl", version = "0.2.4" }
+config = { path = "crates/config", package = "plotte-rs-config", version = "0.2.5" }
+svg2gcode = { path = "crates/svg2gcode", package = "plotte-rs-svg2gcode", version = "0.2.5" }
+grbl = { path = "crates/grbl", package = "plotte-rs-grbl", version = "0.2.5" }
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"
 anyhow = "1"
