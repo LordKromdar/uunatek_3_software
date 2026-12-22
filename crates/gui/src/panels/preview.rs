@@ -19,7 +19,7 @@ pub(crate) fn ui(app: &mut PlotterApp, ui: &mut egui::Ui) {
         return;
     };
     let s = &app.settings;
-    // Artwork space: SVG user units are mm, drawn as-is (Y-down).
+    // Artwork space: machine millimetres, drawn as-is (Y-down).
     // The bed spans (0,0)..(W,H) here (machine Y is negated). Like the
     // G-code mapping, the artwork is inset by the safety margin, so
     // the page's top-left (the svg's 0,0) sits at (margin, margin).

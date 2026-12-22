@@ -3,7 +3,7 @@
 //!
 //! Domain boundary: pure computation, no I/O. Parses an SVG into
 //! color-grouped polylines flattened to a chord tolerance, then emits
-//! them as G-code. SVG user units are used 1:1 as machine millimetres,
+//! them as G-code. All output coordinates are machine millimetres,
 //! in the SVG's own coordinate system (viewBox origin = machine 0,0).
 //!
 //! Coordinate conventions (ported from the Python original):
@@ -14,6 +14,9 @@ use anyhow::{bail, Context};
 use config::JobSettings;
 use kurbo::{Affine, PathEl, Point};
 
+/// User units (px) per millimetre at the standard 96 dpi.
+const USER_UNITS_PER_MM: f64 = 96.0 / 25.4;
+
 /// One pen color: all polylines that share it.
 #[derive(Debug, Clone)]
 pub struct ColorLayer {
@@ -23,7 +26,7 @@ pub struct ColorLayer {
     pub polylines: Vec<Vec<Point>>,
 }
 
-/// A parsed SVG: layers by color plus the bounding box in user units.
+/// A parsed SVG: layers by color plus the bounding box in millimetres.
 #[derive(Debug, Clone)]
 pub struct Artwork {
     pub layers: Vec<ColorLayer>,
@@ -31,7 +34,7 @@ pub struct Artwork {
     pub min_y: f64,
     pub max_x: f64,
     pub max_y: f64,
-    /// The SVG page (viewBox/viewport) in user units (= mm). For the
+    /// The SVG page (viewBox/viewport) in millimetres. For the
     /// usual `viewBox="0 0 w h"` the top-left corner is (0,0).
     pub page_x: f64,
     pub page_y: f64,
@@ -54,7 +57,7 @@ impl Artwork {
 }
 
 /// Parse and flatten an SVG file. `flatness_mm` is the maximum chord
-/// deviation in millimetres (SVG user units are machine mm, 1:1).
+/// deviation in millimetres (all output coordinates are machine mm).
 pub fn load_svg(path: &std::path::Path, flatness_mm: f64) -> anyhow::Result<Artwork> {
     let text =
         std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
@@ -62,21 +65,27 @@ pub fn load_svg(path: &std::path::Path, flatness_mm: f64) -> anyhow::Result<Artw
 }
 
 pub fn load_svg_str(text: &str, flatness_mm: f64, name: String) -> anyhow::Result<Artwork> {
-    // Parse at 25.4 dpi so one SVG user unit is one millimetre:
-    // documents sized in mm (e.g. an Inkscape A4 sheet) keep their
-    // viewBox units 1:1, and those units are the machine millimetres
-    // we plot in.
+    // Parse at the CSS/SVG-standard 96 dpi (what browsers and Inkscape
+    // use): unitless and px lengths become user units 1:1, while
+    // physical units (mm, in, pt, ...) are converted at 96 px/inch.
+    // User units are then scaled to machine millimetres (1 px =
+    // 25.4/96 mm), so both px-authored and mm-authored documents land
+    // at their true physical size.
     let options = usvg::Options {
-        dpi: 25.4,
+        dpi: 96.0,
         ..Default::default()
     };
     let tree = usvg::Tree::from_str(text, &options).map_err(|e| anyhow::anyhow!("{name}: {e}"))?;
-    // The page (viewport) in the same user-unit space as the points.
+    // The page (viewport), converted from user units to millimetres.
     let sz = tree.size();
-    let (page_w, page_h) = (sz.width() as f64, sz.height() as f64);
+    let (page_w, page_h) = (
+        sz.width() as f64 / USER_UNITS_PER_MM,
+        sz.height() as f64 / USER_UNITS_PER_MM,
+    );
 
     // Collect visible paths with their resolved absolute transform and
-    // pen color, plus a rough bounding box in user units.
+    // pen color, plus a rough bounding box, all converted to millimetres.
+    let to_mm = Affine::scale(1.0 / USER_UNITS_PER_MM);
     let mut items: Vec<(tiny_skia_path::Path, Affine, String)> = Vec::new();
     let mut min_x = f64::INFINITY;
     let mut min_y = f64::INFINITY;
@@ -84,13 +93,13 @@ pub fn load_svg_str(text: &str, flatness_mm: f64, name: String) -> anyhow::Resul
     let mut max_y = f64::NEG_INFINITY;
     collect_paths(tree.root(), &mut |node: &usvg::Path| {
         let bb = node.abs_bounding_box();
-        min_x = min_x.min(bb.left() as f64);
-        min_y = min_y.min(bb.top() as f64);
-        max_x = max_x.max(bb.right() as f64);
-        max_y = max_y.max(bb.bottom() as f64);
+        min_x = min_x.min(bb.left() as f64 / USER_UNITS_PER_MM);
+        min_y = min_y.min(bb.top() as f64 / USER_UNITS_PER_MM);
+        max_x = max_x.max(bb.right() as f64 / USER_UNITS_PER_MM);
+        max_y = max_y.max(bb.bottom() as f64 / USER_UNITS_PER_MM);
         items.push((
             node.data().clone(),
-            to_affine(node.abs_transform()),
+            to_affine(node.abs_transform()) * to_mm,
             element_color(node),
         ));
     });
@@ -102,8 +111,8 @@ pub fn load_svg_str(text: &str, flatness_mm: f64, name: String) -> anyhow::Resul
         );
     }
 
-    // Tolerance in user units: units are machine mm 1:1, so the mm
-    // tolerance applies directly.
+    // Tolerance in millimetres: coordinates are already machine mm,
+    // so the mm tolerance applies directly.
     let span = (max_x - min_x).max(max_y - min_y).max(1e-6);
     let flatness_units = flatness_mm.max(span * 1e-5);
 
@@ -119,7 +128,7 @@ pub fn load_svg_str(text: &str, flatness_mm: f64, name: String) -> anyhow::Resul
     let mut layers: Vec<(String, Vec<Vec<Point>>)> = by_color.into_iter().collect();
     layers.sort_by_key(|k| k.1.len());
 
-    // Coordinates are kept exactly as the SVG defines them: the
+    // Coordinates are millimetres in the SVG's own system: the
     // viewBox origin is the machine origin (0,0).
     Ok(Artwork {
         layers: layers
@@ -183,7 +192,7 @@ fn hex(c: &usvg::Color) -> String {
     format!("#{:02x}{:02x}{:02x}", c.red, c.green, c.blue)
 }
 
-/// Flatten one tiny-skia path into polylines in user units, with chord
+/// Flatten one tiny-skia path into polylines in millimetres, with chord
 /// deviation bounded by `tolerance`. kurbo's adaptive flattener does
 /// the curvature-aware subdivision; RDP then drops near-collinear
 /// points so GRBL's planner sees longer segments.
@@ -525,15 +534,18 @@ mod tests {
         let art = load_svg_str(SAMPLE, 0.05, "sample".into()).unwrap();
         assert_eq!(art.layers.len(), 3);
         assert!(art.width() > 0.0 && art.height() > 0.0);
-        // Coordinates are kept in the SVG's own system: the sample's
-        // rect starts at (10,10), so the bbox starts there too.
-        assert!((art.min_x - 10.0).abs() < 1e-6);
-        assert!((art.min_y - 10.0).abs() < 1e-6);
-        // The page is the viewBox "0 0 100 100".
+        // Coordinates are millimetres in the SVG's own system: the
+        // sample's rect starts at user-unit (10,10), i.e. 10 px =
+        // 10 * 25.4/96 mm, so the bbox starts there too.
+        let mm = 10.0 / USER_UNITS_PER_MM;
+        assert!((art.min_x - mm).abs() < 1e-9);
+        assert!((art.min_y - mm).abs() < 1e-9);
+        // The page is the viewBox "0 0 100 100", converted to mm.
         assert_eq!(art.page_x, 0.0);
         assert_eq!(art.page_y, 0.0);
-        assert!((art.page_w - 100.0).abs() < 1e-6);
-        assert!((art.page_h - 100.0).abs() < 1e-6);
+        let page = 100.0 / USER_UNITS_PER_MM;
+        assert!((art.page_w - page).abs() < 1e-9);
+        assert!((art.page_h - page).abs() < 1e-9);
         let colors: Vec<&str> = art.layers.iter().map(|l| l.color.as_str()).collect();
         assert!(colors.contains(&"#ff0000"));
         assert!(colors.contains(&"#0000ff"));
@@ -543,6 +555,31 @@ mod tests {
             art.layers[0].polylines.len(),
             art.layers.iter().map(|l| l.polylines.len()).max().unwrap()
         );
+    }
+
+    #[test]
+    fn a4_authored_in_px_loads_as_210x297_mm() {
+        // Unitless width/height are px at 96 dpi (CSS/SVG spec): A4 in px.
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="793.7017873408344" height="1122.52109923918" viewBox="0 0 793.7017873408344 1122.52109923918">
+          <rect x="0" y="0" width="793.7017873408344" height="1122.52109923918" fill="none" stroke="#000000"/>
+        </svg>"##;
+        let art = load_svg_str(svg, 0.05, "a4px".into()).unwrap();
+        assert!((art.page_w - 210.0).abs() < 0.01, "page_w {}", art.page_w);
+        assert!((art.page_h - 297.0).abs() < 0.01, "page_h {}", art.page_h);
+        assert!((art.max_x - 210.0).abs() < 0.01, "max_x {}", art.max_x);
+        assert!((art.max_y - 297.0).abs() < 0.01, "max_y {}", art.max_y);
+    }
+
+    #[test]
+    fn a4_authored_in_mm_loads_as_210x297_mm() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+          <rect x="0" y="0" width="210" height="297" fill="none" stroke="#000000"/>
+        </svg>"##;
+        let art = load_svg_str(svg, 0.05, "a4mm".into()).unwrap();
+        assert!((art.page_w - 210.0).abs() < 0.01, "page_w {}", art.page_w);
+        assert!((art.page_h - 297.0).abs() < 0.01, "page_h {}", art.page_h);
+        assert!((art.max_x - 210.0).abs() < 0.01, "max_x {}", art.max_x);
+        assert!((art.max_y - 297.0).abs() < 0.01, "max_y {}", art.max_y);
     }
 
     #[test]
