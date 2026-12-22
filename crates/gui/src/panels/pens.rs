@@ -60,32 +60,34 @@ fn pen_library(app: &mut PlotterApp, ui: &mut egui::Ui) {
     ui.label(egui::RichText::new("Pens").heading());
     let mut remove = None;
     let mut add = false;
-    egui::Grid::new("pen_library").num_columns(3).show(ui, |ui| {
-        for pi in 0..app.pens.len() {
-            let pen = &mut app.pens[pi];
-            let mut c = hex_to_color32(&pen.color);
-            if ui.color_edit_button_srgba(&mut c).changed() {
-                pen.color = color32_to_hex(c);
+    egui::Grid::new("pen_library")
+        .num_columns(3)
+        .show(ui, |ui| {
+            for pi in 0..app.pens.len() {
+                let pen = &mut app.pens[pi];
+                let mut c = hex_to_color32(&pen.color);
+                if ui.color_edit_button_srgba(&mut c).changed() {
+                    pen.color = color32_to_hex(c);
+                }
+                ui.add(egui::TextEdit::singleline(&mut pen.name).desired_width(140.0));
+                let del = ui
+                    .add(egui::Label::new(egui_phosphor::regular::X).sense(egui::Sense::click()))
+                    .on_hover_text("Remove pen");
+                if del.clicked() {
+                    remove = Some(pi);
+                }
+                ui.end_row();
             }
-            ui.add(egui::TextEdit::singleline(&mut pen.name).desired_width(140.0));
-            let del = ui
-                .add(egui::Label::new(egui_phosphor::regular::X).sense(egui::Sense::click()))
-                .on_hover_text("Remove pen");
-            if del.clicked() {
-                remove = Some(pi);
+            ui.label("");
+            if ui
+                .button(format!("{}  Add pen", egui_phosphor::regular::PLUS))
+                .clicked()
+            {
+                add = true;
             }
+            ui.label("");
             ui.end_row();
-        }
-        ui.label("");
-        if ui
-            .button(format!("{}  Add pen", egui_phosphor::regular::PLUS))
-            .clicked()
-        {
-            add = true;
-        }
-        ui.label("");
-        ui.end_row();
-    });
+        });
     if add {
         app.pens.push(Pen {
             name: format!("Pen {}", app.pens.len() + 1),
@@ -172,10 +174,9 @@ fn tree(app: &mut PlotterApp, ui: &mut egui::Ui) {
                         let mut sel = current;
                         egui::ComboBox::from_id_salt(("pen_sel", di, row))
                             .selected_text(match sel {
-                                Some(p) => pen_names
-                                    .get(p)
-                                    .cloned()
-                                    .unwrap_or_else(|| "?".to_string()),
+                                Some(p) => {
+                                    pen_names.get(p).cloned().unwrap_or_else(|| "?".to_string())
+                                }
                                 None => "auto".to_string(),
                             })
                             .show_ui(ui, |ui| {
@@ -187,12 +188,9 @@ fn tree(app: &mut PlotterApp, ui: &mut egui::Ui) {
                         if sel != current {
                             actions.push(Act::Pen(di, row, sel));
                         }
-                        ui.with_layout(
-                            egui::Layout::right_to_left(egui::Align::Center),
-                            |ui| {
-                                ui.label(format!("{n_paths} paths"));
-                            },
-                        );
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            ui.label(format!("{n_paths} paths"));
+                        });
                         ui.end_row();
                     }
                 }

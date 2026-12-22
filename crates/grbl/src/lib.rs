@@ -63,11 +63,7 @@ impl PlotJob {
         self.header.len()
             + self.footer.len()
             + 1
-            + self
-                .layers
-                .iter()
-                .map(|l| l.gcode.len() + 1)
-                .sum::<usize>()
+            + self.layers.iter().map(|l| l.gcode.len() + 1).sum::<usize>()
     }
 }
 
@@ -126,19 +122,36 @@ pub enum Command {
 /// Events from the machine actor.
 #[derive(Debug)]
 pub enum Event {
-    Connected { port: String, banner: String },
+    Connected {
+        port: String,
+        banner: String,
+    },
     ConnectionFailed(String),
     Disconnected,
     Settings(MachineCaps),
     Status(StatusReport),
-    JobStarted { total_lines: usize },
-    LayerStarted { index: usize, color: String },
-    PenChange { index: usize, color: String },
-    Progress { done: usize, total: usize },
+    JobStarted {
+        total_lines: usize,
+    },
+    LayerStarted {
+        index: usize,
+        color: String,
+    },
+    PenChange {
+        index: usize,
+        color: String,
+    },
+    Progress {
+        done: usize,
+        total: usize,
+    },
     Paused,
     Resumed,
     /// Terminal job event: `ok` = plotted to the end.
-    JobEnded { ok: bool, message: String },
+    JobEnded {
+        ok: bool,
+        message: String,
+    },
     /// An interactive `SendLines` batch finished.
     CommandDone,
     /// Free-form text for consoles.
@@ -451,7 +464,10 @@ impl Actor {
         if self.port.is_some() {
             self.disconnect();
         }
-        match serialport::new(name, BAUD).timeout(PORT_READ_TIMEOUT).open() {
+        match serialport::new(name, BAUD)
+            .timeout(PORT_READ_TIMEOUT)
+            .open()
+        {
             Ok(mut port) => {
                 // Wake GRBL: it sleeps until it sees a newline.
                 let _ = port.write(b"\r\n\r\n");
@@ -591,7 +607,12 @@ impl Actor {
     /// `ok` per line -- this is what lets the motion planner hold
     /// lookahead through short segments.
     fn fill_rx_buffer(&mut self, s: &mut StreamState) {
-        if s.paused || !matches!(s.phase, Phase::Header | Phase::Park(_) | Phase::Layer(_) | Phase::Footer) {
+        if s.paused
+            || !matches!(
+                s.phase,
+                Phase::Header | Phase::Park(_) | Phase::Layer(_) | Phase::Footer
+            )
+        {
             return;
         }
         while let Some(line) = s.remaining.front().cloned() {
@@ -614,7 +635,10 @@ impl Actor {
         if line == "ok" {
             if s.pending.pop_front().is_some() {
                 s.done += 1;
-                self.emit(Event::Progress { done: s.done, total: s.total });
+                self.emit(Event::Progress {
+                    done: s.done,
+                    total: s.total,
+                });
             }
             if s.pending.is_empty() && s.remaining.is_empty() {
                 self.advance_phase(s);
@@ -666,17 +690,23 @@ impl Actor {
                 s.saw_idle = false;
                 s.phase = Phase::WaitPen(i);
                 let color = s.job.layers[i].color.clone();
-                self.emit(Event::PenChange { index: i, color: color.clone() });
-                self.log(format!(">> waiting for pen {color} (layer {}/{})", i + 1, s.job.layers.len()));
+                self.emit(Event::PenChange {
+                    index: i,
+                    color: color.clone(),
+                });
+                self.log(format!(
+                    ">> waiting for pen {color} (layer {}/{})",
+                    i + 1,
+                    s.job.layers.len()
+                ));
             }
             Phase::Drain if s.saw_idle => {
                 self.finish_job(true, "plot complete".into());
             }
-            Phase::WaitIdlePark(_) | Phase::Drain
-                if poll_due => {
-                    s.last_status_poll = Some(now);
-                    self.send_realtime(RT_STATUS);
-                }
+            Phase::WaitIdlePark(_) | Phase::Drain if poll_due => {
+                s.last_status_poll = Some(now);
+                self.send_realtime(RT_STATUS);
+            }
             _ => {}
         }
     }
@@ -841,8 +871,10 @@ impl Actor {
             // reconnect or send commands to continue.
             self.aborting = false;
             self.abort_message = None;
-            self.log(">> stopped (feed hold active). The machine is held; \
-                      send more commands or Disconnect to end.");
+            self.log(
+                ">> stopped (feed hold active). The machine is held; \
+                      send more commands or Disconnect to end.",
+            );
         }
     }
 
@@ -858,8 +890,7 @@ impl Actor {
             }
             for line in self.read_lines() {
                 if line == "ok" || line.starts_with("error") {
-                    let caps =
-                        MachineCaps::from_setting_lines(settings.iter().map(|s| s.as_str()));
+                    let caps = MachineCaps::from_setting_lines(settings.iter().map(|s| s.as_str()));
                     self.log(format!(
                         "Firmware limits: max rate X={} Y={} mm/min, accel X={} Y={} mm/s^2, homing {}",
                         trim(caps.max_feed_x),
@@ -896,9 +927,8 @@ mod tests {
 
     #[test]
     fn parses_status_reports() {
-        let s =
-            parse_status("<Idle|MPos:12.5,0.000,3.0|FS:0,0|WCO:10.000,20.000,0.000>")
-                .expect("status");
+        let s = parse_status("<Idle|MPos:12.5,0.000,3.0|FS:0,0|WCO:10.000,20.000,0.000>")
+            .expect("status");
         assert_eq!(s.state, "Idle");
         assert_eq!(s.mpos, Some((12.5, 0.0, 3.0)));
         assert_eq!(s.wco, Some((10.0, 20.0)));
@@ -911,7 +941,10 @@ mod tests {
     #[test]
     fn char_counting_never_exceeds_rx_buffer() {
         let mut s = StreamState::new(PlotJob {
-            layers: vec![LayerJob { color: "#000000".into(), gcode: vec![] }],
+            layers: vec![LayerJob {
+                color: "#000000".into(),
+                gcode: vec![],
+            }],
             // A block far bigger than the 128-byte RX buffer.
             header: (0..200).map(|i| format!("G1 X{i} Y{i}")).collect(),
             footer: vec!["G0 X0 Y0".into()],
@@ -939,8 +972,14 @@ mod tests {
     fn total_lines_counts_parks_and_sync() {
         let job = PlotJob {
             layers: vec![
-                LayerJob { color: "a".into(), gcode: vec!["G1 X1".into(); 10] },
-                LayerJob { color: "b".into(), gcode: vec!["G1 X2".into(); 5] },
+                LayerJob {
+                    color: "a".into(),
+                    gcode: vec!["G1 X1".into(); 10],
+                },
+                LayerJob {
+                    color: "b".into(),
+                    gcode: vec!["G1 X2".into(); 5],
+                },
             ],
             header: vec!["G21".into(), "G90".into()],
             footer: vec!["G0 X0 Y0".into()],

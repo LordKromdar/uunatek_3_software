@@ -8,62 +8,63 @@ use crate::app::PlotterApp;
 use crate::panels::color_label;
 
 pub(crate) fn ui(app: &mut PlotterApp, ui: &mut egui::Ui) {
-    egui::Grid::new("run")
-        .num_columns(2)
-        .show(ui, |ui| {
-            ui.label("Job");
-            ui.horizontal(|ui| {
-                let can_plot = app.has_artwork() && app.connected && !app.plotting;
-                if ui
-                    .add_enabled(can_plot, egui::Button::new("Plot"))
-                    .clicked()
-                {
-                    if let Some(job) = app.build_job() {
-                        if job.layers.is_empty() {
-                            app.log("No layers ticked -- nothing to plot.");
-                        } else {
-                            let n = job.total_lines();
-                            app.log(format!(
-                                "Starting plot: {} layer(s), {} lines.",
-                                job.layers.len(),
-                                n
-                            ));
-                            app.job_layers = app.selected_layers();
-                            app.machine.send(Command::SendJob(job));
-                        }
-                    }
-                }
-                if app.plotting {
-                    let (pause_label, cmd) = if app.paused {
-                        ("Resume", Command::Resume)
+    egui::Grid::new("run").num_columns(2).show(ui, |ui| {
+        ui.label("Job");
+        ui.horizontal(|ui| {
+            let can_plot = app.has_artwork() && app.connected && !app.plotting;
+            if ui
+                .add_enabled(can_plot, egui::Button::new("Plot"))
+                .clicked()
+            {
+                if let Some(job) = app.build_job() {
+                    if job.layers.is_empty() {
+                        app.log("No layers ticked -- nothing to plot.");
                     } else {
-                        ("Pause", Command::Pause)
-                    };
-                    if ui.button(pause_label).clicked() {
-                        app.machine.send(cmd);
-                    }
-                    if ui.button("Stop").clicked() {
-                        app.machine.send(Command::Stop);
+                        let n = job.total_lines();
+                        app.log(format!(
+                            "Starting plot: {} layer(s), {} lines.",
+                            job.layers.len(),
+                            n
+                        ));
+                        app.job_layers = app.selected_layers();
+                        app.machine.send(Command::SendJob(job));
                     }
                 }
-                let can_save = app.has_artwork() && !app.plotting;
-                if ui.add_enabled(can_save, egui::Button::new("Save G-code...")).clicked() {
-                    app.save_gcode_to = app
-                        .file_dialog()
-                        .set_file_name("plot.gcode")
-                        .add_filter("G-code", &["gcode", "nc"])
-                        .save_file();
+            }
+            if app.plotting {
+                let (pause_label, cmd) = if app.paused {
+                    ("Resume", Command::Resume)
+                } else {
+                    ("Pause", Command::Pause)
+                };
+                if ui.button(pause_label).clicked() {
+                    app.machine.send(cmd);
                 }
-            });
-            ui.end_row();
-            ui.label("Progress");
-            let (done, total) = app.progress;
-            ui.add(
-                egui::ProgressBar::new(done as f32 / total.max(1) as f32)
-                    .text(format!("{done}/{total}")),
-            );
-            ui.end_row();
+                if ui.button("Stop").clicked() {
+                    app.machine.send(Command::Stop);
+                }
+            }
+            let can_save = app.has_artwork() && !app.plotting;
+            if ui
+                .add_enabled(can_save, egui::Button::new("Save G-code..."))
+                .clicked()
+            {
+                app.save_gcode_to = app
+                    .file_dialog()
+                    .set_file_name("plot.gcode")
+                    .add_filter("G-code", &["gcode", "nc"])
+                    .save_file();
+            }
         });
+        ui.end_row();
+        ui.label("Progress");
+        let (done, total) = app.progress;
+        ui.add(
+            egui::ProgressBar::new(done as f32 / total.max(1) as f32)
+                .text(format!("{done}/{total}")),
+        );
+        ui.end_row();
+    });
 
     // Save-G-code dialog result handling.
     if let Some(path) = app.save_gcode_to.take() {

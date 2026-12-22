@@ -9,10 +9,10 @@ use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 
 use clap::{Parser, Subcommand};
+use config::JobSettings;
 use crossbeam_channel::unbounded;
 use grbl::{Command, Event, LayerJob, MachineHandle, PlotJob};
 use svg2gcode::{self, Artwork};
-use config::JobSettings;
 
 #[derive(Parser)]
 #[command(name = "plotter-cli", about = "Pen plotter controller (GRBL / iDraw)")]
@@ -82,8 +82,18 @@ fn main() -> anyhow::Result<()> {
         Cmd::Settings { port } => run_settings(&port),
         Cmd::Send { port, lines } => run_send(&port, lines),
         Cmd::Home { port } => run_home(&port),
-        Cmd::Plot { port, svg, config, skip } => run_plot(&port, &svg, config, skip),
-        Cmd::Gcode { svg, out, config, skip } => run_gcode(&svg, &out, config, skip),
+        Cmd::Plot {
+            port,
+            svg,
+            config,
+            skip,
+        } => run_plot(&port, &svg, config, skip),
+        Cmd::Gcode {
+            svg,
+            out,
+            config,
+            skip,
+        } => run_gcode(&svg, &out, config, skip),
     }
 }
 
@@ -185,7 +195,11 @@ fn print_event(ev: &Event, interactive: bool) {
         Event::Paused => println!("\n>> paused (feed hold)"),
         Event::Resumed => println!(">> resumed"),
         Event::JobEnded { ok, message } => {
-            println!("\n>> job ended ({}): {}", if *ok { "ok" } else { "stopped" }, message)
+            println!(
+                "\n>> job ended ({}): {}",
+                if *ok { "ok" } else { "stopped" },
+                message
+            )
         }
         Event::CommandDone => {}
     }
@@ -287,7 +301,11 @@ fn run_plot(
 
     if !caps_homing {
         println!("Homing is disabled ($22=0); using the current carriage position as origin.");
-        handle.send(Command::SendLines(vec!["$X".into(), "G92 X0 Y0".into(), "G90".into()]));
+        handle.send(Command::SendLines(vec![
+            "$X".into(),
+            "G92 X0 Y0".into(),
+            "G90".into(),
+        ]));
     } else {
         println!("Homing ($H)... the carriage will move.");
         handle.send(Command::SendLines(vec!["$X".into(), "$H".into()]));

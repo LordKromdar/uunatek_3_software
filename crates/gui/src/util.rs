@@ -28,7 +28,11 @@ pub(crate) fn hex_rgb(hex: &str) -> (u8, u8, u8) {
     let hex = hex.trim_start_matches('#');
     if hex.len() == 6 {
         if let Ok(v) = u32::from_str_radix(hex, 16) {
-            return (((v >> 16) & 0xff) as u8, ((v >> 8) & 0xff) as u8, (v & 0xff) as u8);
+            return (
+                ((v >> 16) & 0xff) as u8,
+                ((v >> 8) & 0xff) as u8,
+                (v & 0xff) as u8,
+            );
         }
     }
     (0, 0, 0)

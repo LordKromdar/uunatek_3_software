@@ -29,9 +29,7 @@ pub struct MachineCaps {
 
 impl MachineCaps {
     /// Parse GRBL `$$` response lines, e.g. `$110=12000.000`.
-    pub fn from_setting_lines<'a, I: IntoIterator<Item = &'a str>>(
-        lines: I,
-    ) -> Self {
+    pub fn from_setting_lines<'a, I: IntoIterator<Item = &'a str>>(lines: I) -> Self {
         let mut caps = Self::default();
         for line in lines {
             let Some((num, value)) = parse_setting(line) else {
@@ -78,7 +76,6 @@ pub enum ParkCorner {
     BottomLeft,
     BottomRight,
 }
-
 
 /// User-visible job configuration. Persisted as TOML.
 #[derive(Debug, Clone, Serialize, Deserialize)]

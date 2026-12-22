@@ -192,11 +192,10 @@ impl PlotterApp {
                 // origin at the current carriage position.
                 if caps.homing_enabled {
                     self.log("Homing ($H)... the carriage will move.");
-                    self.machine.send(Command::SendLines(vec!["$X".into(), "$H".into()]));
+                    self.machine
+                        .send(Command::SendLines(vec!["$X".into(), "$H".into()]));
                 } else {
-                    self.log(
-                        "Homing is disabled ($22=0); using the current position as origin.",
-                    );
+                    self.log("Homing is disabled ($22=0); using the current position as origin.");
                     self.machine.send(Command::SendLines(vec![
                         "$X".into(),
                         "G92 X0 Y0".into(),
@@ -269,8 +268,7 @@ impl PlotterApp {
     }
 
     pub(crate) fn has_artwork(&self) -> bool {
-        self.active_document()
-            .is_some_and(|d| d.artwork.is_some())
+        self.active_document().is_some_and(|d| d.artwork.is_some())
     }
 
     fn spawn_loader(&mut self, path: &std::path::Path) -> Receiver<LoadResult> {
@@ -389,7 +387,11 @@ impl PlotterApp {
             .collect();
         v.sort_by_key(|&i| {
             (
-                doc.layer_pen.get(i).copied().flatten().unwrap_or(usize::MAX),
+                doc.layer_pen
+                    .get(i)
+                    .copied()
+                    .flatten()
+                    .unwrap_or(usize::MAX),
                 i,
             )
         });
@@ -443,7 +445,9 @@ impl PlotterApp {
     }
 
     pub(crate) fn save_gcode(&self, path: &std::path::Path) -> anyhow::Result<usize> {
-        let doc = self.active_document().ok_or_else(|| anyhow::anyhow!("no document"))?;
+        let doc = self
+            .active_document()
+            .ok_or_else(|| anyhow::anyhow!("no document"))?;
         let art = doc
             .artwork
             .as_ref()

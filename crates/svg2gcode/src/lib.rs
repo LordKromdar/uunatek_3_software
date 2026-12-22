@@ -56,8 +56,8 @@ impl Artwork {
 /// Parse and flatten an SVG file. `flatness_mm` is the maximum chord
 /// deviation in millimetres (SVG user units are machine mm, 1:1).
 pub fn load_svg(path: &std::path::Path, flatness_mm: f64) -> anyhow::Result<Artwork> {
-    let text = std::fs::read_to_string(path)
-        .with_context(|| format!("reading {}", path.display()))?;
+    let text =
+        std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
     load_svg_str(&text, flatness_mm, path.display().to_string())
 }
 
@@ -70,8 +70,7 @@ pub fn load_svg_str(text: &str, flatness_mm: f64, name: String) -> anyhow::Resul
         dpi: 25.4,
         ..Default::default()
     };
-    let tree = usvg::Tree::from_str(text, &options)
-        .map_err(|e| anyhow::anyhow!("{name}: {e}"))?;
+    let tree = usvg::Tree::from_str(text, &options).map_err(|e| anyhow::anyhow!("{name}: {e}"))?;
     // The page (viewport) in the same user-unit space as the points.
     let sz = tree.size();
     let (page_w, page_h) = (sz.width() as f64, sz.height() as f64);
@@ -138,7 +137,8 @@ pub fn load_svg_str(text: &str, flatness_mm: f64, name: String) -> anyhow::Resul
     })
 }
 
-fn collect_paths<'a>(group: &'a usvg::Group, out: &mut impl FnMut(&'a usvg::Path)) {    for node in group.children() {
+fn collect_paths<'a>(group: &'a usvg::Group, out: &mut impl FnMut(&'a usvg::Path)) {
+    for node in group.children() {
         match node {
             usvg::Node::Path(p) if p.is_visible() => out(p),
             usvg::Node::Group(g) => collect_paths(g, out),
@@ -402,15 +402,31 @@ pub fn generate_layer_gcode(layer: &ColorLayer, s: &JobSettings) -> Vec<String> 
 
     for pl in order_polylines(polylines) {
         let start = pl[0];
-        lines.push(format!("{travel_cmd} X{} Y{}", fmt_num(start.x), fmt_num(start.y)));
-        lines.push(format!("G1 Z{} F{}", fmt_num(s.pen_down_z), fmt_num(s.z_feed)));
+        lines.push(format!(
+            "{travel_cmd} X{} Y{}",
+            fmt_num(start.x),
+            fmt_num(start.y)
+        ));
+        lines.push(format!(
+            "G1 Z{} F{}",
+            fmt_num(s.pen_down_z),
+            fmt_num(s.z_feed)
+        ));
         let mut first = true;
         for p in &pl[1..] {
-            let feed = if first { format!(" F{}", fmt_num(s.draw_feed)) } else { String::new() };
+            let feed = if first {
+                format!(" F{}", fmt_num(s.draw_feed))
+            } else {
+                String::new()
+            };
             lines.push(format!("G1 X{} Y{}{}", fmt_num(p.x), fmt_num(p.y), feed));
             first = false;
         }
-        lines.push(format!("G1 Z{} F{}", fmt_num(s.pen_up_z), fmt_num(s.z_feed)));
+        lines.push(format!(
+            "G1 Z{} F{}",
+            fmt_num(s.pen_up_z),
+            fmt_num(s.z_feed)
+        ));
     }
     lines
 }
@@ -420,8 +436,8 @@ pub fn generate_layer_gcode(layer: &ColorLayer, s: &JobSettings) -> Vec<String> 
 /// (see `PlotJob::park_xy`).
 pub fn header_gcode(s: &JobSettings) -> Vec<String> {
     vec![
-        "G21".into(),                                      // millimetres
-        "G90".into(),                                      // absolute
+        "G21".into(),                                                  // millimetres
+        "G90".into(),                                                  // absolute
         format!("G1 Z{} F{}", fmt_num(s.pen_up_z), fmt_num(s.z_feed)), // pen up
     ]
 }
@@ -460,7 +476,9 @@ pub fn segment_stats(gcode_lines: &[String]) -> (usize, f64) {
         if !(is_g1 || is_g0) {
             continue;
         }
-        let Some((x, y)) = parse_xy(line) else { continue };
+        let Some((x, y)) = parse_xy(line) else {
+            continue;
+        };
         if is_g1 {
             if let Some((lx, ly)) = last {
                 count += 1;
@@ -521,23 +539,35 @@ mod tests {
         assert!(colors.contains(&"#0000ff"));
         assert!(colors.contains(&"#00ff00"));
         // Largest layer first.
-        assert_eq!(art.layers[0].polylines.len(), art.layers.iter().map(|l| l.polylines.len()).max().unwrap());
+        assert_eq!(
+            art.layers[0].polylines.len(),
+            art.layers.iter().map(|l| l.polylines.len()).max().unwrap()
+        );
     }
 
     #[test]
     fn rejects_empty_svg() {
-        assert!(load_svg_str("<svg xmlns='http://www.w3.org/2000/svg'/>", 0.05, "e".into()).is_err());
+        assert!(load_svg_str(
+            "<svg xmlns='http://www.w3.org/2000/svg'/>",
+            0.05,
+            "e".into()
+        )
+        .is_err());
     }
 
     #[test]
     fn rdp_removes_collinear_points() {
         let pts: Vec<Point> = [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0), (3.0, 0.0)]
-            .iter().map(|p| Point::new(p.0, p.1)).collect();
+            .iter()
+            .map(|p| Point::new(p.0, p.1))
+            .collect();
         let out = simplify_polyline(&pts, 1e-6);
         assert_eq!(out.len(), 2);
         // A point off the line must survive.
         let pts2: Vec<Point> = [(0.0, 0.0), (1.0, 0.6), (2.0, 0.0)]
-            .iter().map(|p| Point::new(p.0, p.1)).collect();
+            .iter()
+            .map(|p| Point::new(p.0, p.1))
+            .collect();
         let out2 = simplify_polyline(&pts2, 0.1);
         assert_eq!(out2.len(), 3);
     }
@@ -551,7 +581,9 @@ mod tests {
         assert!(lines.iter().any(|l| l == "G21" || l.starts_with("G0 X"))); // travel present
         assert!(lines.iter().any(|l| l.starts_with("G1 Z10 F2500"))); // pen down
         assert!(lines.iter().any(|l| l.starts_with("G1 Z0 F2500"))); // pen up
-        assert!(lines.iter().any(|l| l.starts_with("G1 X") && l.contains(" F10000")));
+        assert!(lines
+            .iter()
+            .any(|l| l.starts_with("G1 X") && l.contains(" F10000")));
         let (count, avg) = segment_stats(&lines);
         assert!(count > 0);
         assert!(avg > 0.0);

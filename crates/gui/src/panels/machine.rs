@@ -10,84 +10,82 @@ use crate::app::PlotterApp;
 
 pub(crate) fn settings(app: &mut PlotterApp, ui: &mut egui::Ui) {
     let mut reload_needed = false;
-    egui::Grid::new("settings")
-        .num_columns(2)
-        .show(ui, |ui| {
-            ui.label("Machine W x H (mm)");
-            ui.horizontal(|ui| {
-                egui::DragValue::new(&mut app.settings.machine_width_mm)
-                    .range(1.0..=2000.0)
-                    .speed(1.0)
-                    .ui(ui);
-                egui::DragValue::new(&mut app.settings.machine_height_mm)
-                    .range(1.0..=2000.0)
-                    .speed(1.0)
-                    .ui(ui);
-            });
-            ui.end_row();
+    egui::Grid::new("settings").num_columns(2).show(ui, |ui| {
+        ui.label("Machine W x H (mm)");
+        ui.horizontal(|ui| {
+            egui::DragValue::new(&mut app.settings.machine_width_mm)
+                .range(1.0..=2000.0)
+                .speed(1.0)
+                .ui(ui);
+            egui::DragValue::new(&mut app.settings.machine_height_mm)
+                .range(1.0..=2000.0)
+                .speed(1.0)
+                .ui(ui);
+        });
+        ui.end_row();
 
-            ui.label("Safety margin (mm)");
-            egui::DragValue::new(&mut app.settings.safety_margin_mm)
-                .range(0.0..=100.0)
+        ui.label("Safety margin (mm)");
+        egui::DragValue::new(&mut app.settings.safety_margin_mm)
+            .range(0.0..=100.0)
+            .speed(0.5)
+            .ui(ui);
+        ui.end_row();
+
+        ui.label("Pen-up / pen-down Z");
+        ui.horizontal(|ui| {
+            egui::DragValue::new(&mut app.settings.pen_up_z)
+                .range(0.0..=10.0)
                 .speed(0.5)
                 .ui(ui);
-            ui.end_row();
-
-            ui.label("Pen-up / pen-down Z");
-            ui.horizontal(|ui| {
-                egui::DragValue::new(&mut app.settings.pen_up_z)
-                    .range(0.0..=10.0)
-                    .speed(0.5)
-                    .ui(ui);
-                egui::DragValue::new(&mut app.settings.pen_down_z)
-                    .range(0.0..=10.0)
-                    .speed(0.5)
-                    .ui(ui);
-            });
-            ui.end_row();
-
-            ui.label("Draw feed (mm/min)");
-            egui::DragValue::new(&mut app.settings.draw_feed)
-                .range(100.0..=30000.0)
-                .speed(100.0)
+            egui::DragValue::new(&mut app.settings.pen_down_z)
+                .range(0.0..=10.0)
+                .speed(0.5)
                 .ui(ui);
-            ui.end_row();
-
-            ui.label("Z feed (mm/min)");
-            egui::DragValue::new(&mut app.settings.z_feed)
-                .range(100.0..=5000.0)
-                .speed(100.0)
-                .ui(ui);
-            ui.end_row();
-
-            ui.label("Curve quality (mm)");
-            ui.horizontal(|ui| {
-                let mut quality = app.settings.flatness_mm;
-                egui::ComboBox::from_id_salt("quality")
-                    .selected_text(svg2gcode::fmt_num(quality))
-                    .show_ui(ui, |ui| {
-                        for (name, q) in [
-                            ("Draft 0.5", 0.5),
-                            ("Standard 0.2", 0.2),
-                            ("Fine 0.05", 0.05),
-                            ("Ultra fine 0.02", 0.02),
-                        ] {
-                            if ui.selectable_label(quality == q, name).clicked() && quality != q {
-                                quality = q;
-                            }
-                        }
-                    });
-                if quality != app.settings.flatness_mm {
-                    app.settings.flatness_mm = quality;
-                    reload_needed = true;
-                }
-            });
-            ui.end_row();
-
-            ui.label("Rapids for travel");
-            ui.checkbox(&mut app.settings.use_rapids, "G0 (uncapped)");
-            ui.end_row();
         });
+        ui.end_row();
+
+        ui.label("Draw feed (mm/min)");
+        egui::DragValue::new(&mut app.settings.draw_feed)
+            .range(100.0..=30000.0)
+            .speed(100.0)
+            .ui(ui);
+        ui.end_row();
+
+        ui.label("Z feed (mm/min)");
+        egui::DragValue::new(&mut app.settings.z_feed)
+            .range(100.0..=5000.0)
+            .speed(100.0)
+            .ui(ui);
+        ui.end_row();
+
+        ui.label("Curve quality (mm)");
+        ui.horizontal(|ui| {
+            let mut quality = app.settings.flatness_mm;
+            egui::ComboBox::from_id_salt("quality")
+                .selected_text(svg2gcode::fmt_num(quality))
+                .show_ui(ui, |ui| {
+                    for (name, q) in [
+                        ("Draft 0.5", 0.5),
+                        ("Standard 0.2", 0.2),
+                        ("Fine 0.05", 0.05),
+                        ("Ultra fine 0.02", 0.02),
+                    ] {
+                        if ui.selectable_label(quality == q, name).clicked() && quality != q {
+                            quality = q;
+                        }
+                    }
+                });
+            if quality != app.settings.flatness_mm {
+                app.settings.flatness_mm = quality;
+                reload_needed = true;
+            }
+        });
+        ui.end_row();
+
+        ui.label("Rapids for travel");
+        ui.checkbox(&mut app.settings.use_rapids, "G0 (uncapped)");
+        ui.end_row();
+    });
 
     park_corner(app, ui);
 
@@ -113,10 +111,8 @@ fn park_corner(app: &mut PlotterApp, ui: &mut egui::Ui) {
     let w = app.settings.machine_width_mm.max(1.0);
     let h = app.settings.machine_height_mm.max(1.0);
     let s = (avail.x as f64 / w).min(avail.y as f64 / h);
-    let bed = egui::Rect::from_center_size(
-        rect.center(),
-        egui::vec2((w * s) as f32, (h * s) as f32),
-    );
+    let bed =
+        egui::Rect::from_center_size(rect.center(), egui::vec2((w * s) as f32, (h * s) as f32));
     painter.rect_stroke(
         bed,
         1.0,
@@ -169,8 +165,11 @@ pub(crate) fn connection(app: &mut PlotterApp, ui: &mut egui::Ui) {
                     .selected_text(if app.ports.is_empty() {
                         "(no ports)".to_string()
                     } else {
-                        format!("{} ({})", app.ports[app.port_sel.min(app.ports.len() - 1)].0,
-                            app.ports[app.port_sel.min(app.ports.len() - 1)].1)
+                        format!(
+                            "{} ({})",
+                            app.ports[app.port_sel.min(app.ports.len() - 1)].0,
+                            app.ports[app.port_sel.min(app.ports.len() - 1)].1
+                        )
                     })
                     .show_ui(ui, |ui| {
                         for (i, (dev, desc)) in app.ports.iter().enumerate() {
@@ -198,7 +197,10 @@ pub(crate) fn connection(app: &mut PlotterApp, ui: &mut egui::Ui) {
                 }
                 let disconnect = ui.add_enabled(
                     app.connected,
-                    egui::Button::new(format!("{}  Disconnect", egui_phosphor::regular::LINK_BREAK)),
+                    egui::Button::new(format!(
+                        "{}  Disconnect",
+                        egui_phosphor::regular::LINK_BREAK
+                    )),
                 );
                 if disconnect.clicked() {
                     app.machine.send(Command::Disconnect);
@@ -222,30 +224,34 @@ pub(crate) fn manual(app: &mut PlotterApp, ui: &mut egui::Ui) {
             ui.horizontal(|ui| {
                 let z = app.settings.pen_up_z;
                 let zf = app.settings.z_feed;
-                ui.add_enabled(!busy, egui::Button::new("Pen up")).clicked().then(|| {
-                    app.machine.send(Command::SendLines(vec![
-                        "G90".into(),
-                        format!("G1 Z{} F{}", svg2gcode::fmt_num(z), svg2gcode::fmt_num(zf)),
-                    ]))
-                });
+                ui.add_enabled(!busy, egui::Button::new("Pen up"))
+                    .clicked()
+                    .then(|| {
+                        app.machine.send(Command::SendLines(vec![
+                            "G90".into(),
+                            format!("G1 Z{} F{}", svg2gcode::fmt_num(z), svg2gcode::fmt_num(zf)),
+                        ]))
+                    });
                 let z = app.settings.pen_down_z;
                 let zf = app.settings.z_feed;
-                ui.add_enabled(!busy, egui::Button::new("Pen down")).clicked().then(|| {
-                    app.machine.send(Command::SendLines(vec![
-                        "G90".into(),
-                        format!("G1 Z{} F{}", svg2gcode::fmt_num(z), svg2gcode::fmt_num(zf)),
-                    ]))
-                });
+                ui.add_enabled(!busy, egui::Button::new("Pen down"))
+                    .clicked()
+                    .then(|| {
+                        app.machine.send(Command::SendLines(vec![
+                            "G90".into(),
+                            format!("G1 Z{} F{}", svg2gcode::fmt_num(z), svg2gcode::fmt_num(zf)),
+                        ]))
+                    });
             });
             ui.end_row();
             ui.label("Controller");
             ui.horizontal(|ui| {
-                ui.add_enabled(!busy, egui::Button::new("Machine home ($H)")).clicked().then(|| {
-                    app.machine.send(Command::SendLines(vec!["$H".into()]))
-                });
-                ui.add_enabled(!busy, egui::Button::new("Unlock ($X)")).clicked().then(|| {
-                    app.machine.send(Command::SendLines(vec!["$X".into()]))
-                });
+                ui.add_enabled(!busy, egui::Button::new("Machine home ($H)"))
+                    .clicked()
+                    .then(|| app.machine.send(Command::SendLines(vec!["$H".into()])));
+                ui.add_enabled(!busy, egui::Button::new("Unlock ($X)"))
+                    .clicked()
+                    .then(|| app.machine.send(Command::SendLines(vec!["$X".into()])));
             });
             ui.end_row();
             ui.label("Position");

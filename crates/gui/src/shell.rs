@@ -69,7 +69,11 @@ pub(crate) fn ui(app: &mut PlotterApp, ctx: &egui::Context) {
                 ui.label(format!("{}  {name}", egui_phosphor::regular::FILE_SVG));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let (icon, color, tip) = if app.connected {
-                        (egui_phosphor::regular::LINK, egui::Color32::GREEN, "connected")
+                        (
+                            egui_phosphor::regular::LINK,
+                            egui::Color32::GREEN,
+                            "connected",
+                        )
                     } else {
                         (
                             egui_phosphor::regular::LINK_BREAK,

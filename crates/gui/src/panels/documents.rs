@@ -6,28 +6,22 @@ use eframe::egui;
 use crate::app::PlotterApp;
 
 pub(crate) fn ui(app: &mut PlotterApp, ui: &mut egui::Ui) {
-    egui::Grid::new("documents")
-        .num_columns(2)
-        .show(ui, |ui| {
-            ui.label("Artwork");
-            if ui
-                .button(format!(
-                    "{}  Open SVG...",
-                    egui_phosphor::regular::FOLDER_OPEN
-                ))
-                .clicked()
-            {
-                if let Some(path) = app
-                    .file_dialog()
-                    .add_filter("SVG", &["svg"])
-                    .pick_file()
-                {
-                    app.remember_dir(&path);
-                    app.open_svg(path);
-                }
+    egui::Grid::new("documents").num_columns(2).show(ui, |ui| {
+        ui.label("Artwork");
+        if ui
+            .button(format!(
+                "{}  Open SVG...",
+                egui_phosphor::regular::FOLDER_OPEN
+            ))
+            .clicked()
+        {
+            if let Some(path) = app.file_dialog().add_filter("SVG", &["svg"]).pick_file() {
+                app.remember_dir(&path);
+                app.open_svg(path);
             }
-            ui.end_row();
-        });
+        }
+        ui.end_row();
+    });
 
     if app.documents.is_empty() {
         ui.label("No documents open.");
@@ -45,8 +39,7 @@ pub(crate) fn ui(app: &mut PlotterApp, ui: &mut egui::Ui) {
             for i in 0..app.documents.len() {
                 let name = app.documents[i].name();
                 let loading = app.documents[i].loader.is_some();
-                let n_layers = app
-                    .documents[i]
+                let n_layers = app.documents[i]
                     .artwork
                     .as_ref()
                     .map(|a| a.layers.len())
