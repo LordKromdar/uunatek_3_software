@@ -1,4 +1,4 @@
-# PlotStudio
+# Plotte.rs
 
 A lightweight, crash-free desktop controller for UUNA TEK / iDraw pen
 plotters (DrawCore boards running GRBL 1.1). Loads multi-color SVGs,
