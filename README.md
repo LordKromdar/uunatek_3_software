@@ -5,25 +5,8 @@ plotters (DrawCore boards running GRBL 1.1). Loads multi-color SVGs,
 lets you resize and position the artwork on the paper, and streams
 G-code over USB serial — pausing between colors so you can swap pens.
 
-Two implementations live in this repository:
-
-- **Repo root** — Rust version (egui GUI + CLI), see `Cargo.toml`
-- **`python/`** — Python version (PySide6 GUI)
-
 Forked from [LordKromdar/uunatek_3_software](https://github.com/LordKromdar/uunatek_3_software).
-
-## Python version — Install (Windows)
-
-1. Install Python 3.10+ from python.org (tick "Add to PATH").
-2. In a terminal, from the `python/` folder:
-
-       pip install -r requirements.txt
-       python main.py
-
-The plotter shows up as a COM port (the driver is the same one the
-stock software uses; if the port is missing, install the CH340/CDC
-driver from the UUNA TEK site). Close the stock software first — only
-one program can hold the serial port.
+The original python version can be found under `./python`.
 
 ## First run — calibrate before plotting
 
