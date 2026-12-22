@@ -1,6 +1,6 @@
 #!/bin/bash
 # Structural test: verifies the repo layout matches the target organization.
-# Expected: python/ subdir for Python code, plotte.rs/ for Rust code at top level.
+# Expected: Rust code at repo root, Python code in python/ subdir.
 
 set -e
 cd "$(dirname "$0")"
@@ -29,13 +29,14 @@ check "svg_loader.py" absent
 check "gcode_gen.py" absent
 check "requirements.txt" absent
 
-# Rust code should be in plotte.rs/ at top level
-check "plotte.rs/Cargo.toml" exists
-check "plotte.rs/Cargo.lock" exists
-check "plotte.rs/crates" exists
-check "plotte.rs/crates/cli/src/main.rs" exists
+# Rust code should be at repo root
+check "Cargo.toml" exists
+check "Cargo.lock" exists
+check "crates" exists
+check "crates/cli/src/main.rs" exists
 
-# Old Rust dir should be gone
+# Old subdirs should be gone
+check "plotte.rs" absent
 check "plotter-rs" absent
 
 if [ "$fail" -eq 0 ]; then
