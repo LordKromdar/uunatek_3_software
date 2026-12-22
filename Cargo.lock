@@ -767,18 +767,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1c133bc6a41be0d194c306b5506d15e6feeea7b1d6604bd3f8310dfb2ca96486"
 
 [[package]]
-name = "cli"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "config",
- "crossbeam-channel",
- "grbl",
- "svg2gcode",
-]
-
-[[package]]
 name = "clipboard-win"
 version = "5.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -820,15 +808,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4ca0197aee26d1ae37445ee532fefce43251d24cc7c166799f4d46817f1d3973"
 dependencies = [
  "crossbeam-utils",
-]
-
-[[package]]
-name = "config"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "serde",
- "toml",
 ]
 
 [[package]]
@@ -1686,32 +1665,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fdf242682df893b86f33a73828fb09ca4b2d3bb6cc95249707fc684d27484b91"
 dependencies = [
  "bitflags 2.13.2",
-]
-
-[[package]]
-name = "grbl"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "config",
- "crossbeam-channel",
- "serialport",
-]
-
-[[package]]
-name = "gui"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "config",
- "crossbeam-channel",
- "eframe",
- "egui-phosphor",
- "egui_kittest",
- "env_logger",
- "grbl",
- "rfd",
- "svg2gcode",
 ]
 
 [[package]]
@@ -2808,6 +2761,64 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
+name = "plotte-rs-cli"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "crossbeam-channel",
+ "plotte-rs-config",
+ "plotte-rs-grbl",
+ "plotte-rs-svg2gcode",
+]
+
+[[package]]
+name = "plotte-rs-config"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "serde",
+ "toml",
+]
+
+[[package]]
+name = "plotte-rs-grbl"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "crossbeam-channel",
+ "plotte-rs-config",
+ "serialport",
+]
+
+[[package]]
+name = "plotte-rs-gui"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "crossbeam-channel",
+ "eframe",
+ "egui-phosphor",
+ "egui_kittest",
+ "env_logger",
+ "plotte-rs-config",
+ "plotte-rs-grbl",
+ "plotte-rs-svg2gcode",
+ "rfd",
+]
+
+[[package]]
+name = "plotte-rs-svg2gcode"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "kurbo",
+ "plotte-rs-config",
+ "tiny-skia-path",
+ "usvg",
+]
+
+[[package]]
 name = "png"
 version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3499,17 +3510,6 @@ dependencies = [
  "quote",
  "rustversion",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "svg2gcode"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "config",
- "kurbo",
- "tiny-skia-path",
- "usvg",
 ]
 
 [[package]]

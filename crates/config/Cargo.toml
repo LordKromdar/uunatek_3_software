@@ -1,7 +1,12 @@
 [package]
-name = "config"
+name = "plotte-rs-config"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+description = "Job settings (TOML) and GRBL machine caps for plotte.rs pen plotters"
 
 [dependencies]
 serde = { workspace = true }

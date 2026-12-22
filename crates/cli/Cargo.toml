@@ -1,7 +1,12 @@
 [package]
-name = "cli"
+name = "plotte-rs-cli"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+description = "Command-line front-end for plotte.rs pen plotters (GRBL over USB serial)"
 
 [[bin]]
 name = "plotter-cli"

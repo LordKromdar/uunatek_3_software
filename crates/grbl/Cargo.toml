@@ -1,7 +1,12 @@
 [package]
-name = "grbl"
+name = "plotte-rs-grbl"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+description = "GRBL 1.1 serial connection actor for plotte.rs: streaming, status, pause/stop, recovery"
 
 [dependencies]
 config = { workspace = true }

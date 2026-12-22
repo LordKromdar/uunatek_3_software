@@ -1,7 +1,12 @@
 [package]
-name = "svg2gcode"
+name = "plotte-rs-svg2gcode"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+description = "SVG to flattened polylines to G-code conversion for plotte.rs pen plotters"
 
 [dependencies]
 config = { workspace = true }
