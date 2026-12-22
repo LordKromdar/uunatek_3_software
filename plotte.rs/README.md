@@ -1,4 +1,4 @@
-# plotter-rs
+# plotte.rs
 
 Rust port of the PlotStudio pen-plotter controller (UUNA TEK / iDraw
 DrawCore boards, GRBL 1.1 over USB serial). Structured around four

@@ -5,10 +5,15 @@ plotters (DrawCore boards running GRBL 1.1). Loads multi-color SVGs,
 lets you resize and position the artwork on the paper, and streams
 G-code over USB serial — pausing between colors so you can swap pens.
 
-## Install (Windows)
+Two implementations live in this repository:
+
+- **`plotte.rs/`** — Rust version (egui GUI + CLI)
+- **`python/`** — Python version (PySide6 GUI)
+
+## Python version — Install (Windows)
 
 1. Install Python 3.10+ from python.org (tick "Add to PATH").
-2. In a terminal, from this folder:
+2. In a terminal, from the `python/` folder:
 
        pip install -r requirements.txt
        python main.py
@@ -100,7 +105,7 @@ through tight corners by design (junction deviation, `$11`).
 - **Travel moves** use `G0` rapids; set `use_rapids=False` in
   `gcode_gen.PlotSettings` if you prefer capped-speed travel.
 
-## Files
+## Files (Python version, in `python/`)
 
     main.py           GUI (PySide6)
     svg_loader.py     SVG parsing + curve flattening + color grouping
