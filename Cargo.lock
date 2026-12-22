@@ -2762,7 +2762,7 @@ checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
 name = "plotte-rs-cli"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -2774,7 +2774,7 @@ dependencies = [
 
 [[package]]
 name = "plotte-rs-config"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "serde",
@@ -2783,7 +2783,7 @@ dependencies = [
 
 [[package]]
 name = "plotte-rs-grbl"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "crossbeam-channel",
@@ -2793,7 +2793,7 @@ dependencies = [
 
 [[package]]
 name = "plotte-rs-gui"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "crossbeam-channel",
@@ -2809,7 +2809,7 @@ dependencies = [
 
 [[package]]
 name = "plotte-rs-svg2gcode"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "kurbo",

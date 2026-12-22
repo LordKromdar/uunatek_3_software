@@ -7,6 +7,7 @@ repository.workspace = true
 homepage.workspace = true
 documentation.workspace = true
 description = "SVG to flattened polylines to G-code conversion for plotte.rs pen plotters"
+readme = "README.md"
 
 [dependencies]
 config = { workspace = true }
