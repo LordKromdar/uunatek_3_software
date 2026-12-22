@@ -4,7 +4,7 @@ members = ["crates/config", "crates/svg2gcode", "crates/grbl", "crates/cli", "cr
 
 [workspace.package]
 edition = "2021"
-version = "0.1.0"
+version = "0.2.0"
 license = "MIT"
 repository = "https://github.com/berkes/plotte.rs"
 homepage = "https://github.com/berkes/plotte.rs"
