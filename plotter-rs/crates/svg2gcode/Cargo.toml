@@ -1,0 +1,11 @@
+[package]
+name = "svg2gcode"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+config = { workspace = true }
+kurbo = { workspace = true }
+usvg = { workspace = true }
+tiny-skia-path = "0.11"
+anyhow = { workspace = true }

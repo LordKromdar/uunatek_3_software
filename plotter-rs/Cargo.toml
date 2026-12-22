@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = ["crates/config", "crates/svg2gcode", "crates/grbl", "crates/cli", "crates/gui"]
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+license = "MIT"
+
+[workspace.dependencies]
+config = { path = "crates/config" }
+svg2gcode = { path = "crates/svg2gcode" }
+grbl = { path = "crates/grbl" }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+anyhow = "1"
+kurbo = "0.11"
+usvg = "0.45"
+crossbeam-channel = "0.5"
+serialport = "4"
+clap = { version = "4", features = ["derive"] }
+eframe = "0.31"
+env_logger = "0.11"

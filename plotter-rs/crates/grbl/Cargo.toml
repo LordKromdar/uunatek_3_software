@@ -1,0 +1,10 @@
+[package]
+name = "grbl"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+config = { workspace = true }
+crossbeam-channel = { workspace = true }
+serialport = { workspace = true }
+anyhow = { workspace = true }

@@ -1,0 +1,16 @@
+[package]
+name = "cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "plotter-cli"
+path = "src/main.rs"
+
+[dependencies]
+config = { workspace = true }
+svg2gcode = { workspace = true }
+grbl = { workspace = true }
+clap = { workspace = true }
+anyhow = { workspace = true }
+crossbeam-channel = { workspace = true }

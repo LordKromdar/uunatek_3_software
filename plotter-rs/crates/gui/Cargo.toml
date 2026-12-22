@@ -1,0 +1,19 @@
+[package]
+name = "gui"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "plotter-gui"
+path = "src/main.rs"
+
+[dependencies]
+config = { workspace = true }
+svg2gcode = { workspace = true }
+grbl = { workspace = true }
+eframe = { workspace = true }
+egui-phosphor = "0.9"
+crossbeam-channel = { workspace = true }
+anyhow = { workspace = true }
+env_logger = { workspace = true }
+rfd = "0.15"

@@ -1,0 +1,11 @@
+machine_width_mm = 297.0
+machine_height_mm = 420.0
+safety_margin_mm = 5.0
+park_corner = "top_left"
+pen_up_z = 0.0
+pen_down_z = 5.5
+draw_feed = 2000.0
+travel_feed = 8000.0
+z_feed = 2500.0
+use_rapids = true
+flatness_mm = 0.05

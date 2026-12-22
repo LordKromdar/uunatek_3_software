@@ -1,0 +1,36 @@
+# Job settings for plotter-cli / plotter-gui.
+# Copy, edit, and pass with --config (CLI) or "Load settings..." (GUI).
+# Machine capabilities ($110/$111/$120/$121/...) are read live from the
+# plotter; this file only holds per-job, per-pen preferences.
+
+# Machine bed size, mm. Homed top-left ($H) is machine (0,0); +X is
+# right, and down from home is NEGATIVE Y.
+machine_width_mm = 297.0
+machine_height_mm = 420.0
+
+# Safety margin kept from the bed edges for the park position, mm.
+safety_margin_mm = 5.0
+
+# Corner the pen parks at before/after plotting and between colors:
+# "top_left", "top_right", "bottom_left", "bottom_right".
+park_corner = "top_left"
+
+# iDraw/DrawCore Z convention: Z0 = pen raised, larger Z = pen on paper.
+pen_up_z = 0.0
+pen_down_z = 10.0
+
+# Speeds, mm/min. The boards are rated to 12,000; fine nibs like slower.
+draw_feed = 10000.0
+travel_feed = 8000.0
+z_feed = 2500.0
+
+# G0 rapids for pen-up travel (false = capped-speed G1 travels).
+use_rapids = true
+
+# Curve tolerance: max deviation of segments from the true curve, mm.
+# 0.5 draft / 0.2 standard / 0.05 fine / 0.02 ultra fine.
+flatness_mm = 0.05
+
+# RDP merge tolerance in mm; omit to auto-derive from flatness
+# (min(0.05, flatness/4)). Set 0 to disable simplification.
+simplify_mm = 0.0125
