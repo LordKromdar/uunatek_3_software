@@ -110,9 +110,8 @@ fn tree(app: &mut PlotterApp, ui: &mut egui::Ui) {
     let mut actions = Vec::new();
     egui::ScrollArea::vertical().show(ui, |ui| {
         egui::Grid::new("layer_tree").num_columns(4).show(ui, |ui| {
-            for di in 0..app.documents.len() {
+            for (di, doc) in app.documents.iter().enumerate() {
                 let (name, expanded, state, layer_rows) = {
-                    let doc = &app.documents[di];
                     let rows: Vec<(String, usize)> = doc
                         .artwork
                         .as_ref()
@@ -157,11 +156,7 @@ fn tree(app: &mut PlotterApp, ui: &mut egui::Ui) {
 
                 if expanded {
                     for (row, (color, n_paths)) in layer_rows.iter().enumerate() {
-                        let mut enabled = app.documents[di]
-                            .layer_enabled
-                            .get(row)
-                            .copied()
-                            .unwrap_or(false);
+                        let mut enabled = doc.layer_enabled.get(row).copied().unwrap_or(false);
                         if ui.add(egui::Checkbox::new(&mut enabled, "")).clicked() {
                             actions.push(Act::Layer(di, row));
                         }
@@ -170,7 +165,7 @@ fn tree(app: &mut PlotterApp, ui: &mut egui::Ui) {
                             color_label(ui, color);
                         });
                         // Pen selector for this layer.
-                        let current = app.documents[di].layer_pen.get(row).copied().flatten();
+                        let current = doc.layer_pen.get(row).copied().flatten();
                         let mut sel = current;
                         egui::ComboBox::from_id_salt(("pen_sel", di, row))
                             .selected_text(match sel {
@@ -203,9 +198,7 @@ fn tree(app: &mut PlotterApp, ui: &mut egui::Ui) {
             Act::Doc(di) => {
                 let doc = &mut app.documents[di];
                 let all = check_state(&doc.layer_enabled) == CheckState::All;
-                for e in &mut doc.layer_enabled {
-                    *e = !all;
-                }
+                doc.layer_enabled.fill(!all);
             }
             Act::Layer(di, row) => {
                 if let Some(e) = app.documents[di].layer_enabled.get_mut(row) {

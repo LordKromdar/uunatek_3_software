@@ -5,7 +5,6 @@ members = ["crates/config", "crates/svg2gcode", "crates/grbl", "crates/cli", "cr
 [workspace.package]
 edition = "2021"
 version = "0.1.0"
-license = "MIT"
 
 [workspace.dependencies]
 config = { path = "crates/config" }
